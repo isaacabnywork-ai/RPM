@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.snow.css" rel="stylesheet">
 <style>
   :root {
     --void: #12100E;
@@ -286,6 +287,143 @@
     padding: 32px;
     width: 100%;
     max-width: 640px;
+    margin: auto;
+  }
+  #blogEditModal .modal-box {
+    max-width: 880px;
+  }
+
+  /* Rich Text Editor (Dark Theme) */
+  .rte-wrapper {
+    border: 1px solid var(--ash);
+    border-radius: 4px;
+    background: var(--input-bg);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .rte-wrapper.rte-fullscreen {
+    position: fixed;
+    inset: 16px;
+    z-index: 2000;
+    border-color: var(--ember);
+    box-shadow: 0 24px 60px rgba(0,0,0,0.85);
+  }
+  .rte-wrapper .ql-toolbar.ql-snow {
+    background: #1E1A16;
+    border: none;
+    border-bottom: 1px solid var(--ash);
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    align-items: center;
+  }
+  .rte-wrapper .ql-toolbar .ql-formats {
+    margin-right: 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+  }
+  .rte-wrapper .ql-snow .ql-stroke { stroke: var(--paper-dim); }
+  .rte-wrapper .ql-snow .ql-fill { fill: var(--paper-dim); }
+  .rte-wrapper .ql-snow .ql-picker { color: var(--paper-dim); }
+  .rte-wrapper .ql-snow .ql-picker-options {
+    background: var(--card-bg);
+    border-color: var(--ash);
+    color: var(--paper);
+    z-index: 2100;
+  }
+  .rte-wrapper .ql-snow button:hover .ql-stroke,
+  .rte-wrapper .ql-snow button.ql-active .ql-stroke,
+  .rte-wrapper .ql-snow .ql-picker-label:hover .ql-stroke { stroke: var(--ember); }
+  .rte-wrapper .ql-snow button:hover .ql-fill,
+  .rte-wrapper .ql-snow button.ql-active .ql-fill { fill: var(--ember); }
+  .rte-wrapper .ql-snow button:hover,
+  .rte-wrapper .ql-snow button.ql-active,
+  .rte-wrapper .ql-snow .ql-picker-label:hover,
+  .rte-wrapper .ql-snow .ql-picker-label.ql-active { color: var(--ember); }
+  .rte-custom-btn {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--paper-dim);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    padding: 3px 7px;
+    border-radius: 3px;
+    cursor: pointer;
+    line-height: 1.4;
+    transition: all .15s ease;
+  }
+  .rte-custom-btn:hover, .rte-custom-btn.active {
+    color: var(--ember);
+    border-color: var(--ash);
+    background: rgba(228,87,46,0.1);
+  }
+  .rte-wrapper .ql-container.ql-snow {
+    border: none;
+    font-family: var(--font-body);
+    font-size: 15px;
+    color: var(--paper);
+    min-height: 300px;
+    max-height: 460px;
+    overflow-y: auto;
+  }
+  .rte-wrapper.rte-fullscreen .ql-container.ql-snow {
+    flex: 1;
+    max-height: none;
+  }
+  .rte-wrapper .ql-editor {
+    min-height: 300px;
+    line-height: 1.75;
+    padding: 18px 20px;
+  }
+  .rte-wrapper .ql-editor.ql-blank::before {
+    color: var(--paper-dim);
+    opacity: 0.5;
+    font-style: normal;
+  }
+  .rte-wrapper .ql-editor blockquote {
+    border-left: 3px solid var(--ember);
+    padding-left: 14px;
+    color: var(--paper-dim);
+    margin: 12px 0;
+  }
+  .rte-wrapper .ql-editor pre.ql-syntax {
+    background: #0D0B09;
+    border: 1px solid var(--ash);
+    border-radius: 4px;
+    padding: 12px;
+    color: #EAE2D3;
+  }
+  .rte-wrapper .ql-editor a { color: var(--ember); text-decoration: underline; }
+  .rte-wrapper .ql-editor img { max-width: 100%; border-radius: 4px; margin: 8px 0; }
+  .rte-wrapper .ql-editor hr { border: none; border-top: 1px solid var(--ash); margin: 16px 0; }
+  .rte-source-area {
+    display: none;
+    width: 100%;
+    min-height: 300px;
+    flex: 1;
+    background: #0D0B09;
+    color: #D4CBB8;
+    border: none;
+    padding: 16px;
+    font-family: var(--font-mono);
+    font-size: 13px;
+    line-height: 1.6;
+    resize: vertical;
+    outline: none;
+  }
+  .rte-statusbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    background: #181411;
+    border-top: 1px solid var(--ash);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: var(--paper-dim);
   }
 </style>
 </head>
@@ -571,7 +709,84 @@
       </div>
       <div class="form-group">
         <label>Full Content (shown inside "Read Here" on-site modal) *</label>
-        <textarea id="blogFormContent" class="form-control" rows="8" required></textarea>
+        <div class="rte-wrapper" id="rteWrapper">
+          <div id="rteToolbar">
+            <span class="ql-formats">
+              <button type="button" class="rte-custom-btn" onclick="rteUndo()" title="Undo (Ctrl+Z)">↺ Undo</button>
+              <button type="button" class="rte-custom-btn" onclick="rteRedo()" title="Redo (Ctrl+Y)">↻ Redo</button>
+            </span>
+            <span class="ql-formats">
+              <select class="ql-header" title="Heading">
+                <option value="1">Heading 1</option>
+                <option value="2">Heading 2</option>
+                <option value="3">Heading 3</option>
+                <option value="4">Heading 4</option>
+                <option selected>Normal</option>
+              </select>
+              <select class="ql-font" title="Font Family">
+                <option selected>Sans</option>
+                <option value="serif">Serif</option>
+                <option value="monospace">Mono</option>
+              </select>
+              <select class="ql-size" title="Font Size">
+                <option value="small">Small</option>
+                <option selected>Normal</option>
+                <option value="large">Large</option>
+                <option value="huge">Huge</option>
+              </select>
+            </span>
+            <span class="ql-formats">
+              <button class="ql-bold" title="Bold (Ctrl+B)"></button>
+              <button class="ql-italic" title="Italic (Ctrl+I)"></button>
+              <button class="ql-underline" title="Underline (Ctrl+U)"></button>
+              <button class="ql-strike" title="Strikethrough"></button>
+            </span>
+            <span class="ql-formats">
+              <button class="ql-script" value="sub" title="Subscript"></button>
+              <button class="ql-script" value="super" title="Superscript"></button>
+            </span>
+            <span class="ql-formats">
+              <select class="ql-color" title="Text Color"></select>
+              <select class="ql-background" title="Highlight Color"></select>
+            </span>
+            <span class="ql-formats">
+              <button class="ql-list" value="ordered" title="Numbered List"></button>
+              <button class="ql-list" value="bullet" title="Bullet List"></button>
+              <button class="ql-list" value="check" title="Checklist"></button>
+              <button class="ql-indent" value="-1" title="Decrease Indent"></button>
+              <button class="ql-indent" value="+1" title="Increase Indent"></button>
+            </span>
+            <span class="ql-formats">
+              <select class="ql-align" title="Text Alignment"></select>
+            </span>
+            <span class="ql-formats">
+              <button class="ql-blockquote" title="Blockquote"></button>
+              <button class="ql-code-block" title="Code Block"></button>
+              <button type="button" class="rte-custom-btn" onclick="rteInsertHr()" title="Insert Horizontal Divider">— HR</button>
+            </span>
+            <span class="ql-formats">
+              <button class="ql-link" title="Insert Link"></button>
+              <button class="ql-image" title="Insert Image by URL"></button>
+              <label class="rte-custom-btn" title="Upload Image from Device" style="margin:0;">
+                📷 Upload
+                <input type="file" accept="image/*" style="display:none;" onchange="rteUploadImage(event)">
+              </label>
+              <button class="ql-video" title="Embed Video"></button>
+            </span>
+            <span class="ql-formats">
+              <button class="ql-clean" title="Clear Formatting"></button>
+              <button type="button" class="rte-custom-btn" id="rteSourceBtn" onclick="rteToggleSource()" title="Edit HTML Source">&lt;/&gt; HTML</button>
+              <button type="button" class="rte-custom-btn" id="rteFullscreenBtn" onclick="rteToggleFullscreen()" title="Fullscreen Editor">⛶</button>
+            </span>
+          </div>
+          <div id="rteEditor"></div>
+          <textarea id="rteSourceArea" class="rte-source-area" placeholder="Edit raw HTML here..."></textarea>
+          <div class="rte-statusbar">
+            <span id="rteWordCount">0 words · 0 characters</span>
+            <span>Rich Text Editor</span>
+          </div>
+        </div>
+        <textarea id="blogFormContent" style="display:none;"></textarea>
       </div>
       <div style="display:flex;justify-content:flex-end;gap:12px;margin-top:24px;">
         <button type="button" class="btn btn-outline" onclick="closeBlogModal()">Cancel</button>
@@ -606,6 +821,7 @@
 
 <div class="toast" id="toast">Saved successfully!</div>
 
+<script src="https://cdn.jsdelivr.net/npm/quill@2.0.3/dist/quill.js"></script>
 <script>
   let store = null;
   let token = localStorage.getItem('rpm_admin_token');
@@ -969,6 +1185,201 @@
     document.getElementById(tabId).classList.add('active');
   }
 
+  // Rich Text Editor setup
+  let quill = null;
+  let rteSourceMode = false;
+
+  function initRichTextEditor() {
+    if (typeof Quill === 'undefined') {
+      // Fallback if CDN fails
+      document.getElementById('rteEditor').style.display = 'none';
+      document.getElementById('rteSourceArea').style.display = 'block';
+      rteSourceMode = true;
+      return;
+    }
+
+    // Use inline styles for alignment, font, size, color, background so HTML renders cleanly everywhere
+    try {
+      const AlignStyle = Quill.import('attributors/style/align');
+      const BackgroundStyle = Quill.import('attributors/style/background');
+      const ColorStyle = Quill.import('attributors/style/color');
+      const SizeStyle = Quill.import('attributors/style/size');
+      const FontStyle = Quill.import('attributors/style/font');
+      Quill.register(AlignStyle, true);
+      Quill.register(BackgroundStyle, true);
+      Quill.register(ColorStyle, true);
+      Quill.register(SizeStyle, true);
+      Quill.register(FontStyle, true);
+
+      // Custom Horizontal Rule blot
+      const BlockEmbed = Quill.import('blots/block/embed');
+      class HrBlot extends BlockEmbed {
+        static blotName = 'hr';
+        static tagName = 'hr';
+      }
+      Quill.register(HrBlot);
+    } catch (err) {
+      console.warn('Quill style registration warning:', err);
+    }
+
+    quill = new Quill('#rteEditor', {
+      theme: 'snow',
+      placeholder: 'Write your article here... Use the toolbar above for headings, bold, italic, lists, quotes, images, links, colors, and more.',
+      modules: {
+        toolbar: '#rteToolbar',
+        history: {
+          delay: 800,
+          maxStack: 100,
+          userOnly: true
+        }
+      }
+    });
+
+    quill.on('text-change', updateRteWordCount);
+  }
+
+  function updateRteWordCount() {
+    const el = document.getElementById('rteWordCount');
+    if (!el) return;
+    let text = '';
+    if (rteSourceMode || !quill) {
+      const tmp = document.createElement('div');
+      tmp.innerHTML = document.getElementById('rteSourceArea').value;
+      text = tmp.textContent || tmp.innerText || '';
+    } else {
+      text = quill.getText() || '';
+    }
+    const clean = text.trim();
+    const words = clean ? clean.split(/\s+/).length : 0;
+    const chars = clean.length;
+    el.textContent = `${words} word${words === 1 ? '' : 's'} · ${chars} character${chars === 1 ? '' : 's'}`;
+  }
+
+  function rteUndo() {
+    if (quill) quill.history.undo();
+  }
+
+  function rteRedo() {
+    if (quill) quill.history.redo();
+  }
+
+  function rteInsertHr() {
+    if (!quill) return;
+    const range = quill.getSelection(true);
+    quill.insertEmbed(range.index, 'hr', true, 'user');
+    quill.setSelection(range.index + 1, 'silent');
+  }
+
+  async function rteUploadImage(event) {
+    const file = event.target.files && event.target.files[0];
+    if (!file) return;
+    if (file.size > 15 * 1024 * 1024) {
+      alert('Image file is too large. Please select an image under 15MB.');
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = async () => {
+      try {
+        showToast('Uploading image to article...');
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`
+          },
+          body: JSON.stringify({
+            filename: file.name,
+            base64Data: reader.result
+          })
+        });
+        if (res.status === 401) {
+          alert('Session expired. Please log in again.');
+          showAuth();
+          return;
+        }
+        const data = await res.json();
+        if (res.ok && data.url) {
+          if (quill && !rteSourceMode) {
+            const range = quill.getSelection(true);
+            quill.insertEmbed(range ? range.index : quill.getLength(), 'image', data.url, 'user');
+          } else {
+            const srcArea = document.getElementById('rteSourceArea');
+            srcArea.value += `\n<p><img src="${data.url}" alt="${file.name}"></p>`;
+          }
+          showToast('Image inserted into article!');
+        } else {
+          alert('Upload failed: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('Upload failed due to network or server error.');
+      } finally {
+        event.target.value = '';
+      }
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function rteToggleSource() {
+    if (!quill) return;
+    const editorEl = document.getElementById('rteEditor');
+    const sourceEl = document.getElementById('rteSourceArea');
+    const btn = document.getElementById('rteSourceBtn');
+    rteSourceMode = !rteSourceMode;
+    if (rteSourceMode) {
+      sourceEl.value = quill.root.innerHTML;
+      editorEl.style.display = 'none';
+      sourceEl.style.display = 'block';
+      btn.classList.add('active');
+    } else {
+      quill.clipboard.dangerouslyPasteHTML(sourceEl.value || '');
+      sourceEl.style.display = 'none';
+      editorEl.style.display = 'block';
+      btn.classList.remove('active');
+    }
+    updateRteWordCount();
+  }
+
+  function rteToggleFullscreen() {
+    const wrapper = document.getElementById('rteWrapper');
+    const btn = document.getElementById('rteFullscreenBtn');
+    wrapper.classList.toggle('rte-fullscreen');
+    btn.classList.toggle('active');
+  }
+
+  function setRteContent(rawContent) {
+    const content = rawContent || '';
+    if (rteSourceMode && quill) {
+      rteToggleSource();
+    }
+    if (!quill) {
+      document.getElementById('rteSourceArea').value = content;
+      updateRteWordCount();
+      return;
+    }
+    if (!content.trim()) {
+      quill.setText('');
+    } else if (/<[a-z][\s\S]*>/i.test(content)) {
+      quill.clipboard.dangerouslyPasteHTML(content);
+    } else {
+      // Convert plain-text newlines into HTML paragraphs for clean editing
+      const html = content
+        .split(/\n{2,}/)
+        .map(p => `<p>${p.replace(/\n/g, '<br>')}</p>`)
+        .join('');
+      quill.clipboard.dangerouslyPasteHTML(html);
+    }
+    updateRteWordCount();
+  }
+
+  function getRteContent() {
+    if (rteSourceMode || !quill) {
+      return document.getElementById('rteSourceArea').value.trim();
+    }
+    return quill.root.innerHTML.trim();
+  }
+
+  initRichTextEditor();
+
   // Blog modal controls
   function openBlogModal(id = null) {
     document.getElementById('editBlogId').value = id || '';
@@ -984,16 +1395,21 @@
         document.getElementById('blogFormHeroImage').value = b.heroImage || '';
         document.getElementById('blogFormExcerpt').value = b.excerpt || '';
         document.getElementById('blogFormExternalUrl').value = b.externalUrl || '';
-        document.getElementById('blogFormContent').value = b.content || '';
+        setRteContent(b.content || '');
       }
     } else {
       document.getElementById('blogModalHeading').textContent = 'Create Blog Post';
       document.getElementById('blogForm').reset();
+      setRteContent('');
     }
     document.getElementById('blogEditModal').classList.add('active');
   }
 
   function closeBlogModal() {
+    const wrapper = document.getElementById('rteWrapper');
+    if (wrapper) wrapper.classList.remove('rte-fullscreen');
+    const fsBtn = document.getElementById('rteFullscreenBtn');
+    if (fsBtn) fsBtn.classList.remove('active');
     document.getElementById('blogEditModal').classList.remove('active');
   }
 
@@ -1010,6 +1426,13 @@
 
   document.getElementById('blogForm').addEventListener('submit', (e) => {
     e.preventDefault();
+    const richHtml = getRteContent();
+    const plainText = quill && !rteSourceMode ? quill.getText().trim() : richHtml.replace(/<[^>]*>/g, '').trim();
+    if (!plainText && !/<img|<iframe|<hr/i.test(richHtml)) {
+      alert('Please enter the blog content.');
+      return;
+    }
+
     const id = document.getElementById('editBlogId').value;
     const blogData = {
       id: id || Date.now().toString(),
@@ -1021,7 +1444,7 @@
       heroImage: document.getElementById('blogFormHeroImage').value.trim(),
       excerpt: document.getElementById('blogFormExcerpt').value.trim(),
       externalUrl: document.getElementById('blogFormExternalUrl').value.trim(),
-      content: document.getElementById('blogFormContent').value.trim()
+      content: richHtml
     };
 
     if (id) {
